@@ -1,0 +1,153 @@
+<div class="page-container">
+  <div class="card-container">
+    <div class="card-header">
+      <div class="header-content">
+        <div class="header-title">
+          <mat-icon class="header-icon">assignment</mat-icon>
+          <h1 class="page-title">Lista de Tareas</h1>
+          <span *ngIf="projectId" class="project-badge">
+            Filtrado por Proyecto ID: {{projectId}}
+          </span>
+        </div>
+        <p class="page-subtitle">Gestiona todas las tareas del sistema</p>
+      </div>
+    </div>
+
+    <div class="card-content">
+      <div class="table-toolbar">
+        <div class="table-search">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar tareas</mat-label>
+            <input matInput 
+                   #searchInput
+                   (keyup)="applyFilter($event)" 
+                   placeholder="Buscar por título, estado o usuario...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="table-actions">
+          <button mat-raised-button 
+                  color="primary" 
+                  (click)="addTask()"
+                  class="action-button">
+            <mat-icon>add</mat-icon>
+            <span class="button-text">Nueva Tarea</span>
+          </button>
+          
+          <button mat-stroked-button 
+                  (click)="viewProject()"
+                  class="back-button">
+            <mat-icon>arrow_back</mat-icon>
+            <span class="button-text">{{ projectId ? 'Volver a Proyectos' : 'Ver Proyectos' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="loading-container" *ngIf="loading">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Cargando tareas...</p>
+        </div>
+
+        <div class="table-wrapper" *ngIf="!loading">
+          <table mat-table [dataSource]="dataSource" matSort class="data-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="id-header"> ID </th>
+            <td mat-cell *matCellDef="let task" class="id-cell"> {{task.id}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="title-header"> Título </th>
+            <td mat-cell *matCellDef="let task" class="title-cell"> 
+              <span class="task-title" [class.completed]="task.completed">
+                {{task.title}}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="completed">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="status-header"> Estado </th>
+            <td mat-cell *matCellDef="let task" class="status-cell">
+              <mat-chip [color]="getStatusColor(task.completed)" 
+                       selected 
+                       class="status-chip">
+                {{getStatusText(task.completed)}}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header"> Acciones </th>
+            <td mat-cell *matCellDef="let task" class="actions-cell">
+              <div class="action-buttons">
+                <button mat-icon-button 
+                        [color]="task.completed ? 'warn' : 'accent'"
+                        matTooltip="Cambiar estado" 
+                        (click)="toggleTaskStatus(task)"
+                        class="btn-icon status-toggle">
+                  <mat-icon>{{task.completed ? 'undo' : 'check'}}</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        color="primary" 
+                        matTooltip="Editar tarea" 
+                        (click)="editTask(task)"
+                        class="btn-icon">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        color="warn" 
+                        matTooltip="Eliminar tarea" 
+                        (click)="deleteTask(task)"
+                        class="btn-icon">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns" class="table-header-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+        </table>
+
+        <div class="pagination-container">
+          <mat-paginator #paginator
+                         [pageSize]="10"
+                         [pageSizeOptions]="[5, 10, 25, 50]" 
+                         showFirstLastButtons 
+                         aria-label="Seleccionar página de tareas">
+          </mat-paginator>
+        </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!loading && dataSource.data.length === 0">
+          <mat-icon class="empty-state-icon">{{ currentFilter ? 'search_off' : 'assignment' }}</mat-icon>
+          <h3 class="empty-state-title">
+            {{ currentFilter ? 'No se encontraron tareas' : 'No hay tareas disponibles' }}
+          </h3>
+          <p class="empty-state-description">
+            {{ currentFilter ? 'No hay tareas que coincidan con tu búsqueda. Intenta con otros términos.' : 'Comienza creando tu primera tarea para organizar tu trabajo' }}
+          </p>
+          <div class="empty-state-actions" *ngIf="!currentFilter">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="addTask()"
+                    class="action-button">
+              <mat-icon>add</mat-icon>
+              <span class="button-text">Crear primera tarea</span>
+            </button>
+          </div>
+          <div class="empty-state-actions" *ngIf="currentFilter">
+            <button mat-button 
+                    color="primary" 
+                    (click)="clearFilter()"
+                    class="action-button">
+              <mat-icon>clear</mat-icon>
+              <span class="button-text">Limpiar búsqueda</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

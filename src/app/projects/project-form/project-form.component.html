@@ -1,0 +1,85 @@
+<div class="form-container">
+  <div class="card-container">
+    <div class="card-header">
+      <div class="header-content">
+        <div class="header-title">
+          <mat-icon class="header-icon">{{ isEditMode ? 'edit' : 'add' }}</mat-icon>
+          <h1 class="page-title">{{ isEditMode ? 'Editar' : 'Crear' }} Proyecto</h1>
+        </div>
+        <p class="page-subtitle">
+          {{ isEditMode ? 'Modifica la información del proyecto' : 'Completa la información del nuevo proyecto' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="card-content">
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>{{ isEditMode ? 'Cargando proyecto...' : 'Guardando proyecto...' }}</p>
+      </div>
+
+      <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="project-form" *ngIf="!loading">
+        <div class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">folder</mat-icon>
+            <h3 class="section-title">Información del Proyecto</h3>
+          </div>
+          
+          <div class="form-fields">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Título del Proyecto</mat-label>
+              <input matInput formControlName="title" placeholder="Ingresa el título del proyecto">
+              <mat-error *ngIf="projectForm.get('title')?.hasError('required')">
+                El título es obligatorio
+              </mat-error>
+              <mat-error *ngIf="projectForm.get('title')?.hasError('minlength')">
+                El título debe tener al menos 3 caracteres
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Descripción del Proyecto</mat-label>
+              <textarea matInput formControlName="body" 
+                        placeholder="Ingresa la descripción del proyecto"
+                        rows="5"></textarea>
+              <mat-error *ngIf="projectForm.get('body')?.hasError('required')">
+                La descripción es obligatoria
+              </mat-error>
+              <mat-error *ngIf="projectForm.get('body')?.hasError('minlength')">
+                La descripción debe tener al menos 10 caracteres
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>ID del Usuario</mat-label>
+              <input matInput formControlName="userId" placeholder="Ingresa el ID del usuario" type="number">
+              <mat-error *ngIf="projectForm.get('userId')?.hasError('required')">
+                El ID del usuario es obligatorio
+              </mat-error>
+              <mat-error *ngIf="projectForm.get('userId')?.hasError('min')">
+                El ID debe ser mayor a 0
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()" class="cancel-button">
+            <mat-icon>cancel</mat-icon>
+            <span class="button-text">Cancelar</span>
+          </button>
+          
+          <button mat-raised-button 
+                  color="primary" 
+                  type="submit" 
+                  class="submit-button"
+                  [disabled]="projectForm.invalid || loading">
+            <mat-icon *ngIf="!loading" class="button-icon">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+            <mat-spinner *ngIf="loading" diameter="20" class="button-spinner"></mat-spinner>
+            <span class="button-text">{{ isEditMode ? 'Actualizar' : 'Crear' }} Proyecto</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

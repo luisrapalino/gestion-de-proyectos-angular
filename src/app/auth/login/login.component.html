@@ -1,0 +1,71 @@
+<div class="login-container">
+  <div class="login-background">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <mat-icon class="logo-icon">work</mat-icon>
+          <h1 class="login-title">Gestión de Proyectos</h1>
+        </div>
+        <h2 class="login-subtitle">Iniciar Sesión</h2>
+        <p class="login-description">Ingresa tus credenciales para acceder al sistema</p>
+      </div>
+
+      <div class="login-content">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Usuario</mat-label>
+            <input 
+              matInput 
+              formControlName="username" 
+              placeholder="Ingresa tu usuario"
+              autocomplete="username">
+            <mat-icon matSuffix>person</mat-icon>
+            <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+              El usuario es obligatorio
+            </mat-error>
+            <mat-error *ngIf="loginForm.get('username')?.hasError('minlength')">
+              El usuario debe tener al menos 3 caracteres
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Contraseña</mat-label>
+            <input 
+              matInput 
+              type="password" 
+              formControlName="password" 
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password">
+            <mat-icon matSuffix>lock</mat-icon>
+            <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+              La contraseña es obligatoria
+            </mat-error>
+            <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+              La contraseña debe tener al menos 6 caracteres
+            </mat-error>
+          </mat-form-field>
+
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit" 
+            class="login-button"
+            [disabled]="loading || loginForm.invalid">
+            <mat-icon *ngIf="!loading" class="button-icon">login</mat-icon>
+            <mat-spinner *ngIf="loading" diameter="20" class="button-spinner"></mat-spinner>
+            <span class="button-text">{{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <div class="demo-info">
+          <mat-icon class="info-icon">info</mat-icon>
+          <div class="info-content">
+            <strong>Demo:</strong> Usa cualquier usuario y contraseña (mínimo 3 y 6 caracteres respectivamente)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
